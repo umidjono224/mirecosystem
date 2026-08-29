@@ -117,6 +117,7 @@ export function useOrders(userId?: string) {
           address_lat: lat || null,
           address_lng: lng || null,
           notes: notes?.trim() || null,
+          is_online_order: true,
         })
         .select()
         .single();

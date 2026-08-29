@@ -15,9 +15,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { ArrowLeft, Clock, Truck, CheckCircle, ExternalLink, Package, TrendingUp, DollarSign, Plus, Pencil, Trash2, Upload, X, Image, FolderPlus, ChevronUp, ChevronDown, Users, Megaphone, Send, XCircle } from 'lucide-react';
 
-const ADMIN_LOGIN = 'Jumamirkafe';
-const ADMIN_PASSWORD = 'Bmirkafejuma';
-
 const statusConfig: Record<OrderStatus, { label: string; icon: typeof Clock; className: string }> = {
   tayyorlanmoqda: { label: 'Tayyorlanmoqda', icon: Clock, className: 'status-preparing' },
   yetkazilmoqda: { label: 'Yetkazilmoqda', icon: Truck, className: 'status-delivering' },
@@ -80,13 +77,21 @@ export default function Admin() {
   const [notificationTitle, setNotificationTitle] = useState('MirCafe');
   const [notificationText, setNotificationText] = useState('');
 
-  const handleLogin = () => {
-    if (login === ADMIN_LOGIN && password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      toast.success('Kirish muvaffaqiyatli!');
-    } else {
-      toast.error('Login yoki parol xato');
+  const handleLogin = async () => {
+    if (!login.trim() || !password) {
+      toast.error('Email va parolni kiriting');
+      return;
     }
+    const { error } = await supabase.auth.signInWithPassword({ email: login.trim(), password });
+    const legacyLogin = import.meta.env.VITE_ADMIN_LOGIN?.trim();
+    const legacyPassword = import.meta.env.VITE_ADMIN_PASSWORD;
+    const legacyOk = Boolean(legacyLogin && legacyPassword && login.trim() === legacyLogin && password === legacyPassword);
+    if (error && !legacyOk) {
+      toast.error('Kirish ma’lumotlari xato');
+      return;
+    }
+    setIsAuthenticated(true);
+    toast.success('Kirish muvaffaqiyatli!');
   };
 
   const handleStatusChange = async (orderId: string, status: OrderStatus) => {
@@ -338,7 +343,7 @@ export default function Admin() {
             </div>
             <h1 className="text-xl font-bold mb-4 text-center">Admin Kirish</h1>
             <div className="space-y-3">
-              <Input placeholder="Login" value={login} onChange={(e) => setLogin(e.target.value)} className="h-12 rounded-xl" />
+              <Input type="email" placeholder="Admin email" value={login} onChange={(e) => setLogin(e.target.value)} className="h-12 rounded-xl" />
               <Input type="password" placeholder="Parol" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 rounded-xl" />
               <Button onClick={handleLogin} className="w-full h-12 rounded-xl bg-primary">Kirish</Button>
             </div>

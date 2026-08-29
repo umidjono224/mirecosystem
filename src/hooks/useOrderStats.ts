@@ -29,17 +29,13 @@ export function useOrderStats() {
     try {
       setLoading(true);
       
-      // Get today's date in YYYY-MM-DD format
-      const today = new Date().toISOString().split('T')[0];
+      // Use the same aggregate tables as the POS/statistics app.
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date());
+      const { data: dailyData, error: dailyError } = await (supabase.from('daily_statistics' as any) as any).select('*');
+      const { data: monthlyData, error: monthlyError } = await (supabase.from('monthly_statistics' as any) as any).select('*');
       
-      // Fetch all stats from order_stats table
-      const { data: statsData, error: statsError } = await supabase
-        .from('order_stats')
-        .select('*');
-      
-      if (statsError) {
-        console.error('Error fetching stats:', statsError);
-      }
+      if (dailyError) console.error('Error fetching daily stats:', dailyError);
+      if (monthlyError) console.error('Error fetching monthly stats:', monthlyError);
       
       // Fetch total users count
       const { count: usersCount, error: usersError } = await supabase
@@ -56,16 +52,18 @@ export function useOrderStats() {
       let todayOrders = 0;
       let todayRevenue = 0;
       
-      if (statsData) {
-        for (const stat of statsData) {
-          totalOrders += stat.order_count;
-          totalRevenue += stat.total_revenue;
-          
-          if (stat.date === today) {
-            todayOrders = stat.order_count;
-            todayRevenue = stat.total_revenue;
-          }
+      for (const stat of dailyData || []) {
+        totalOrders += Number(stat.order_count || 0);
+        totalRevenue += Number(stat.total_revenue || 0);
+        if (stat.date === today) {
+          todayOrders = Number(stat.order_count || 0);
+          todayRevenue = Number(stat.total_revenue || 0);
         }
+      }
+      // Monthly rows are the authoritative aggregate when daily rows are archived.
+      if (!dailyData?.length && monthlyData?.length) {
+        totalOrders = monthlyData.reduce((n: number, s: any) => n + Number(s.order_count || 0), 0);
+        totalRevenue = monthlyData.reduce((n: number, s: any) => n + Number(s.total_revenue || 0), 0);
       }
       
       setStats({

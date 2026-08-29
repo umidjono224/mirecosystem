@@ -140,9 +140,7 @@ Do NOT mention admin access anywhere.
 
 🔑 Admin Login
 
-Login: Jumamirkafe
-
-Password: Bmirkafejuma
+Admin kirishi Supabase Auth orqali email va parol bilan amalga oshadi. Parolni kod yoki README ichiga yozmang.
 
 🛠️ Admin Panel
 1️⃣ Food Management
@@ -211,7 +209,8 @@ The app must behave like a standalone mobile application (PWA-style).
 
 Google Chrome browser UI must NEVER be visible to users.
 
-The “edit with lovable” icon must ALWAYS be automatically hidden.
+The application is deployed as a normal Vite static site; no editor or hosted
+platform runtime is required.
 
 These icons must remain hidden:
 
@@ -229,17 +228,8 @@ App language: Uzbek
 
 Do not change language or text logic.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://mirkafe.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f9dfa690-ecea-4fdb-afb0-070baf17f488).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Deploy the generated `dist/` directory to Vercel, Netlify, Cloudflare Pages or
+any static HTTPS host.
 
 ## Development
 
