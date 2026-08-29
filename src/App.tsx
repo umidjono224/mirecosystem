@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { UserProvider, useUser } from "@/hooks/useUser";
 import { initTelegramWebApp } from "@/lib/telegram";
 import NotificationToast from "@/components/NotificationToast";
@@ -21,6 +21,7 @@ const queryClient = new QueryClient();
 
 function AppContent() {
   const { user, loading, isRegistered } = useUser();
+  const location = useLocation();
 
   // Initialize Telegram WebApp on mount
   useEffect(() => {
@@ -39,7 +40,10 @@ function AppContent() {
     );
   }
 
-  if (!isRegistered) {
+  // The admin login is independent of a customer registration on this device.
+  // Otherwise a fresh Vercel browser is trapped on the registration screen and
+  // can never reach /admin.
+  if (!isRegistered && location.pathname !== "/admin") {
     return <Register />;
   }
 

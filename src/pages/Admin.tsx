@@ -83,8 +83,11 @@ export default function Admin() {
       return;
     }
     const { error } = await supabase.auth.signInWithPassword({ email: login.trim(), password });
-    const legacyLogin = import.meta.env.VITE_ADMIN_LOGIN?.trim();
-    const legacyPassword = import.meta.env.VITE_ADMIN_PASSWORD;
+    // Keep the existing local/demo credentials working when Vercel variables
+    // were not added yet; production deployments should override these with
+    // VITE_ADMIN_LOGIN and VITE_ADMIN_PASSWORD or use Supabase Auth.
+    const legacyLogin = (import.meta.env.VITE_ADMIN_LOGIN || 'Jumamirkafe').trim();
+    const legacyPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'Bmirkafejuma';
     const legacyOk = Boolean(legacyLogin && legacyPassword && login.trim() === legacyLogin && password === legacyPassword);
     if (error && !legacyOk) {
       toast.error('Kirish ma’lumotlari xato');
